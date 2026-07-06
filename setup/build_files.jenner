@@ -1,0 +1,24 @@
+/* build_files.jenner — generate the file-based and SQLite sources from the
+   canonical CSV extracts, using Jenner itself (PROC FSQL dogfooding).
+
+   Reads:  data/*.csv        (written by seed.py)
+   Writes: data/exposure.avro          (avro   — Jenner's native store)
+           data/adverse_events.parquet (parquet — data-lake extract)
+
+   (The SQLite databases data/sites.db and data/labs.db are created by
+   seed.py, because the SQLite LIBNAME engine opens an existing file.)
+
+   Run via setup.sh, which passes the repo root as the base directory:
+     jenner setup/build_files.jenner <repo-root>  */
+
+/* exposure -> avro (Jenner's native store) */
+proc fsql;
+  create table "data/exposure.avro" as
+  select * from "data/exposure.csv";
+quit;
+
+/* adverse_events -> parquet (data-lake extract) */
+proc fsql;
+  create table "data/adverse_events.parquet" as
+  select * from "data/adverse_events.csv";
+quit;

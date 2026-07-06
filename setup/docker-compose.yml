@@ -1,0 +1,51 @@
+# Sample databases for the FSQL federation/migration examples.
+#
+#   docker compose -f setup/docker-compose.yml up -d
+#
+# Brings up PostgreSQL, MySQL, and MinIO (S3-compatible). The notebooks read
+# from these plus the local sqlite/avro/parquet/csv files. Credentials are
+# demo-only.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: fsql
+      POSTGRES_PASSWORD: fsql
+      POSTGRES_DB: trialdb
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fsql -d trialdb"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: trialdb
+      MYSQL_USER: fsql
+      MYSQL_PASSWORD: fsql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -ufsql -pfsql"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # console
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/live || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20

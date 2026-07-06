@@ -1,0 +1,33 @@
+/* load_servers.jenner — load the server-based sources (run after the docker
+   databases from docker-compose.yml are healthy). Dogfoods Jenner: the
+   database tables are loaded through LIBNAME engines, and the cloud object is
+   uploaded with PROC S3 (needs a jenner built with the `s3` feature).
+
+   subjects -> PostgreSQL   (the EDC system)
+   labs     -> MySQL        (the central lab)
+   ae       -> MinIO/S3     (the data lake), as data/adverse_events.parquet
+
+   Set these before running so the connections resolve:
+     JENNER_S3_ENDPOINT=http://localhost:9000
+     AWS_ACCESS_KEY_ID=minioadmin  AWS_SECRET_ACCESS_KEY=minioadmin  */
+
+/* PostgreSQL: subjects */
+libname pg postgres server="localhost" port=5432
+        database="trialdb" user="fsql" password="fsql";
+data pg.subjects;
+  set "data/subjects.csv";
+run;
+
+/* MySQL: labs */
+libname my mysql server="localhost" port=3306
+        database="trialdb" user="fsql" password="fsql";
+data my.labs;
+  set "data/labs.csv";
+run;
+
+/* MinIO/S3: adverse events parquet into the trial-lake bucket */
+proc s3 keyid="minioadmin" secret="minioadmin" region="us-east-1"
+        bucket="trial-lake";
+  create "/trial-lake";
+  put "data/adverse_events.parquet" "trial-lake/adverse_events.parquet";
+run;

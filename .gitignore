@@ -1,0 +1,13 @@
+# Jenner runtime artifacts
+run.log
+run.lst
+*.log
+*.lst
+.cas/
+work/
+temp/
+# generated data (see setup/setup.sh)
+/data/*
+!/data/.gitignore
+# notebook checkpoints
+.ipynb_checkpoints/
