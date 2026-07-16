@@ -76,8 +76,9 @@ Under `notebooks/en/` (English) and `i18n/<lang>/` (localized):
 | 4 | `04_reconcile_two_databases` | Reconcile PostgreSQL against MySQL |
 | 5 | `05_federate_cloud_and_local` | Join a cloud (S3) object with local sources |
 | 6 | `06_analytics_across_sources` | Window functions and CTEs over federated data |
+| 7 | `07_operate_and_tune_federated_queries` | Introspect with `DICTIONARY`, `PROFILE` a step, edit locally with DML, write partitioned parquet, and reuse connections |
 
-Notebooks that use only local sources (1, 2, 3, 6) run after `./setup/setup.sh`.
+Notebooks that use only local sources (1, 2, 3, 6, 7) run after `./setup/setup.sh`.
 Notebooks 4 and 5 use the servers — run `./setup/setup.sh --with-servers`
 first, and for notebook 5 use a `jenner` built with `--features s3` with these
 set:
